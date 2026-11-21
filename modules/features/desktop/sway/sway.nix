@@ -169,7 +169,8 @@
             "XF86MonBrightnessDown" = "exec swayosd-client --brightness lower";
             "--release Caps_Lock" = "exec swayosd-client --caps-lock";
 
-            "Print" = ''exec grim -g "$(slurp)" - | gradia'';
+            "Print" = ''exec grim -g "$(slurp)" - | ${lib.getExe' pkgs.wl-clipboard "wl-copy"}'';
+            "Shift+Print" = ''exec grim -g "$(slurp)" - | gradia'';
           };
 
           modes.resize = {
