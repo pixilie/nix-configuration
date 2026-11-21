@@ -57,12 +57,8 @@
         notify-desktop
         grim
         slurp
+        gradia
       ];
-
-      programs.satty = {
-        enable = true;
-        settings.general.copy-command = lib.getExe' pkgs.wl-clipboard "wl-copy";
-      };
 
       services.autotiling.enable = true;
 
@@ -119,7 +115,7 @@
                 command = "floating enable, resize set 420 px 700 px, move position center";
               }
               {
-                criteria.app_id = "com.gabm.satty";
+                criteria.app_id = "be.alexandervanhee.gradia";
                 command = "floating enable";
               }
             ];
@@ -173,7 +169,7 @@
             "XF86MonBrightnessDown" = "exec swayosd-client --brightness lower";
             "--release Caps_Lock" = "exec swayosd-client --caps-lock";
 
-            "Print" = ''exec grim -g "$(slurp)" - | satty -f - --action-on-enter save-to-clipboard'';
+            "Print" = ''exec grim -g "$(slurp)" - | gradia'';
           };
 
           modes.resize = {
