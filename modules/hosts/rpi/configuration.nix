@@ -8,7 +8,6 @@
         inputs.home-manager.nixosModules.home-manager
         self.nixosModules.rpiHardware
         self.nixosModules.rpiMonitoring
-        self.nixosModules.rpiGatus
         self.nixosModules.rpiNtfy
         self.nixosModules.rpiKalnu
       ];
