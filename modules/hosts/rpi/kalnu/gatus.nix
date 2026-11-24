@@ -3,15 +3,12 @@
 
   flake.nixosModules.rpiKalnuGatus =
     {
-      config,
       lib,
       pkgs,
       ...
     }:
     let
-      inherit (import ./_settings.nix) sopsFile ntfyListen gatusPort;
-
-      alerts = [ { type = "ntfy"; } ];
+      inherit (import ./_settings.nix) gatusPort;
 
       https = host: {
         name = host;
@@ -23,11 +20,10 @@
           "[CERTIFICATE_EXPIRATION] > 168h"
           "[RESPONSE_TIME] < 500"
         ];
-        inherit alerts;
       };
 
       # One Kalnu component, from /api/health/<name> (services/health.py): 503 when down, `status` ok |
-      # degraded | down | disabled in the body. « degraded » alerts too; « disabled » (not configured on
+      # degraded | down | disabled in the body. « degraded » shows as failing; « disabled » (not configured on
       # the instance: BRouter, SMTP, MCP) is not a failure.
       healthCheck = group: name: label: {
         name = label;
@@ -39,7 +35,6 @@
           "[BODY].status == any(ok, disabled)"
           "[RESPONSE_TIME] < 3000"
         ];
-        inherit alerts;
       };
       component = healthCheck "Kalnu services";
 
@@ -59,21 +54,9 @@
           "[CERTIFICATE_EXPIRATION] > 168h"
           "[RESPONSE_TIME] < 1000"
         ];
-        inherit alerts;
       };
 
       gatusConfig = (pkgs.formats.yaml { }).generate "gatus-kalnu.yaml" {
-        alerting.ntfy = {
-          url = "http://${ntfyListen}";
-          topic = "alerts";
-          token = "\${GATUS_NTFY_TOKEN}";
-          priority = 4;
-          default-alert = {
-            failure-threshold = 3;
-            success-threshold = 2;
-            send-on-resolved = true;
-          };
-        };
         web = {
           address = "127.0.0.1";
           port = gatusPort;
@@ -111,7 +94,6 @@
               "[BODY].status == ok"
               "[RESPONSE_TIME] < 3000"
             ];
-            # Shown on the page but silent: each component and source has its own alert.
           }
           (component "db" "Database")
           (component "front" "Web app build")
@@ -129,35 +111,14 @@
           (source "caldav" "CalDAV calendars")
           (component "mail" "Outgoing mail (SMTP)")
           (component "storage" "Storage")
-          {
-            name = "ntfy.kalnu.fr";
-            group = "Kalnu";
-            url = "https://ntfy.kalnu.fr/v1/health";
-            interval = "60s";
-            conditions = [
-              "[STATUS] == 200"
-              "[BODY].healthy == true"
-              "[CERTIFICATE_EXPIRATION] > 168h"
-              "[RESPONSE_TIME] < 500"
-            ];
-          }
         ];
       };
     in
     {
-      sops.secrets.gatus_kalnu_env = {
-        inherit sopsFile;
-        restartUnits = [ "gatus-kalnu.service" ];
-      };
-
       systemd.services.gatus-kalnu = {
         description = "Kalnu status page";
-        after = [
-          "network-online.target"
-          "ntfy-kalnu.service"
-        ];
+        after = [ "network-online.target" ];
         requires = [ "network-online.target" ];
-        wants = [ "ntfy-kalnu.service" ];
         wantedBy = [ "multi-user.target" ];
 
         serviceConfig = {
@@ -169,7 +130,6 @@
           ExecStart = lib.getExe pkgs.gatus;
           StateDirectory = "gatus-kalnu";
           SyslogIdentifier = "gatus-kalnu";
-          EnvironmentFile = config.sops.secrets.gatus_kalnu_env.path;
           NoNewPrivileges = true;
         };
 
