@@ -23,8 +23,8 @@ This repository contains declarative configurations for my personal laptop, my s
 │   └── hosts/            # Host-specific configurations
 │       ├── laptop/       # Personal NixOS + Home Manager setup (Sway)
 │       ├── epita_light/  # Standalone Home Manager setup (i3) for school
-│       ├── rpi/          # Headless Raspberry Pi 3: tailscale subnet router, gatus, ntfy, monitoring
-│       ├── vps/          # OVH VPS: kalnu, immich, vaultwarden, maddy and other services
+│       ├── rpi/          # Headless Raspberry Pi 3: tailscale subnet router, Kalnu status page, ntfy, VPS ping
+│       ├── vps/          # OVH VPS: kalnu, immich, vaultwarden, maddy, Grafana monitoring and other services
 │       └── nas.nix       # Home NAS address shared by the rpi and vps hosts
 ├── secrets/         # sops encrypted secrets, one file per host
 ├── templates/       # Nix flake templates for various programming languages
