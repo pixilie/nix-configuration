@@ -5,7 +5,7 @@
     imports = [
       self.nixosModules.vpsWakapi
       self.nixosModules.vpsRustical
-      self.nixosModules.vpsBeszel
+      self.nixosModules.vpsMonitoring
       self.nixosModules.vpsVocalTimeCounter
       self.nixosModules.vpsKalnu
       self.nixosModules.vpsCalendarSyncer
