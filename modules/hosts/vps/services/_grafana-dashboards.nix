@@ -1525,7 +1525,9 @@ let
 
       shown = lib.filter (s: s.status) catalog;
 
-      all = serviceUp ''service=~"${lib.concatMapStringsSep "|" (s: lib.escapeRegex s.name) shown}"'';
+      names = ''service=~"${lib.concatMapStringsSep "|" (s: lib.escapeRegex s.name) shown}"'';
+
+      all = serviceUp names;
 
       uptime =
         sel: label: window:
@@ -1536,6 +1538,19 @@ let
           decimals = 2;
           thresholds = availability;
           textMode = "value_and_name";
+        };
+
+      responseTime =
+        sel:
+        stat {
+          title = "";
+          targets = [ (q ''max(probe_duration_seconds{${sel}, critical="true"})'' "Response time") ];
+          unit = "s";
+          thresholds = latency;
+          graphMode = "area";
+          textMode = "value_and_name";
+          noValue = "-";
+          calcs = [ "mean" ];
         };
 
       line =
@@ -1568,7 +1583,11 @@ let
             (uptime sel "30 days" "30d")
           ]
           [
-            13
+            3
+            (responseTime sel)
+          ]
+          [
+            10
             (stateTimeline "" [ (q (serviceUp sel) " ") ])
           ]
         ];
@@ -1605,6 +1624,14 @@ let
             unit = "percentunit";
             decimals = 2;
             thresholds = availability;
+          })
+          (stat {
+            title = "Average response time";
+            targets = [ (q ''avg(max by (service) (probe_duration_seconds{${names}, critical="true"}))'' "") ];
+            unit = "s";
+            thresholds = latency;
+            graphMode = "area";
+            calcs = [ "mean" ];
           })
         ])
         (header "Services")
