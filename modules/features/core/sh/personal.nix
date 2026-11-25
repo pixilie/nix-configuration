@@ -17,7 +17,7 @@
         enable = true;
 
         shellAliases = {
-          ls = "${lib.getExe pkgs.eza} --color=auto --icons=auto --hyperlink";
+          ls = "${lib.getExe pkgs.eza} --color=auto --icons=auto --hyperlink=auto";
         };
 
         shellAbbrs = {
