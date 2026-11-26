@@ -34,6 +34,19 @@
           identitiesOnly = true;
         };
 
+        "tangled.org" = {
+          user = "git";
+          identityFile = "~/.ssh/tangled";
+          identitiesOnly = true;
+        };
+
+        "knot.pixilie.net" = {
+          user = "knot";
+          port = 2222;
+          identityFile = "~/.ssh/tangled";
+          identitiesOnly = true;
+        };
+
         "vps" = {
           hostname = "vps.pixilie.net";
           user = "kristen";

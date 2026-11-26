@@ -48,6 +48,9 @@
 
     owly.url = "github:t4t5/owly";
     owly.inputs.nixpkgs.follows = "nixpkgs";
+
+    tangled.url = "git+https://tangled.org/tangled.org/core";
+    tangled.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =

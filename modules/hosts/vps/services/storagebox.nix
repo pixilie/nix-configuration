@@ -25,6 +25,11 @@
           owner = config.services.jellyfin.user;
           extraOptions = [ ];
         };
+        tangled = {
+          sub = "sub4";
+          owner = config.services.tangled.knot-rs.user;
+          extraOptions = [ "nobrl" ];
+        };
       };
 
       user = account: "${box}-${account.sub}";
