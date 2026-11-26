@@ -70,7 +70,7 @@
 
           helix = ''
             ${mkdirExe} -p ${helixThemes}
-            ${echoExe} 'inherits = "onedark"' > ${helixThemes}/current.toml
+            ${echoExe} 'inherits = "acid"' > ${helixThemes}/current.toml
             ${pkillExe} -USR1 -x hx || true
             ${pkillExe} -USR1 -x .hx-wrapped_ || true
           '';

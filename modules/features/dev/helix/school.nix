@@ -34,7 +34,7 @@
         ];
 
         settings = {
-          theme = "onedark";
+          theme = "ayu_evolve";
           editor = {
             auto-format = false;
             auto-save = true;
