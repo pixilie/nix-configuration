@@ -47,6 +47,7 @@
 
       config = {
         useHelixCache = false;
+        useZedCache = true;
 
         identity = {
           name = "Kristen Couty";
