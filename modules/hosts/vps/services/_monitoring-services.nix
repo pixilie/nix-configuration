@@ -212,6 +212,24 @@ map service [
     storagebox = [ "/mnt/storagebox/jellyfin" ];
   }
   {
+    name = "Tangled";
+    units = [ "knot-rs.service" ];
+    hosts = [ "knot.pixilie.net" ];
+    probes = [
+      (http {
+        host = "knot.pixilie.net";
+        path = "/xrpc/_health";
+      })
+      (tcp {
+        name = "SSH";
+        target = "127.0.0.1:2222";
+        expect = [ "^SSH-2\\.0-" ];
+      })
+    ];
+    paths = [ "/var/lib/knot" ];
+    storagebox = [ "/mnt/storagebox/tangled" ];
+  }
+  {
     name = "Dawarich";
     units = [
       "dawarich-web.service"
@@ -350,6 +368,7 @@ map service [
       "immich"
       "opencloud"
       "jellyfin"
+      "tangled"
     ];
     filesystem = "/mnt/storagebox/immich";
   }
