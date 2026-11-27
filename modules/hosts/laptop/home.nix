@@ -22,6 +22,7 @@
         self.homeModules.gammastep
 
         self.homeModules.gitPersonal
+        self.homeModules.jujutsu
         self.homeModules.helixPersonal
         self.homeModules.vim
         self.homeModules.zed
