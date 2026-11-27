@@ -222,7 +222,7 @@ map service [
       })
       (tcp {
         name = "SSH";
-        target = "127.0.0.1:2222";
+        target = "127.0.0.1:22";
         expect = [ "^SSH-2\\.0-" ];
       })
     ];
