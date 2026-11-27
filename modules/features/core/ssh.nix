@@ -42,13 +42,13 @@
 
         "knot.pixilie.net" = {
           user = "knot";
-          port = 2222;
           identityFile = "~/.ssh/tangled";
           identitiesOnly = true;
         };
 
         "vps" = {
           hostname = "vps.pixilie.net";
+          port = 2222;
           user = "kristen";
           identityFile = "~/.ssh/vps";
           identitiesOnly = true;

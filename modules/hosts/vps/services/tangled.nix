@@ -29,7 +29,7 @@
           server = {
             hostname = domain;
             admins = [ ownerDid ];
-            ssh_listen_addr = "[::]:2222";
+            ssh_listen_addr = "[::]:22";
           };
           repo.scan_path = "${storageRoot}/repos";
           lfs.store_path = "${storageRoot}/lfs";
