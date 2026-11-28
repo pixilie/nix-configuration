@@ -1,0 +1,173 @@
+{
+  "type": "minecraft-java",
+  "display": "Minecraft: Java Edition - Pumpkin",
+  "data": {
+    "version": {
+      "value": "0.2.2+26.3-26.60",
+      "required": true,
+      "desc": "Pumpkin release tag (https://github.com/Pumpkin-MC/Pumpkin/releases). Change it and reinstall to update, pumpkin.toml is kept.",
+      "display": "Pumpkin Version",
+      "internal": false
+    },
+    "build": {
+      "value": "X64",
+      "required": true,
+      "desc": "X64-v3 needs a CPU with AVX2 and is faster.",
+      "display": "Build",
+      "internal": false,
+      "type": "option",
+      "options": [
+        { "value": "X64", "display": "x86-64" },
+        { "value": "X64-v3", "display": "x86-64-v3 (AVX2)" }
+      ]
+    },
+    "port": {
+      "value": "25565",
+      "required": true,
+      "desc": "Java Edition TCP port, between 25565 and 25575 on this host.",
+      "display": "Port",
+      "internal": false,
+      "type": "integer"
+    },
+    "motd": {
+      "value": "A Pumpkin server on Pixilie",
+      "required": true,
+      "desc": "Message shown in the server list.",
+      "display": "MOTD",
+      "internal": false
+    },
+    "max-players": {
+      "value": "20",
+      "required": true,
+      "desc": "Maximum number of players, 0 disables the limit.",
+      "display": "Max Players",
+      "internal": false,
+      "type": "integer"
+    },
+    "online-mode": {
+      "value": "true",
+      "required": true,
+      "desc": "Check players against Mojang/Microsoft accounts.",
+      "display": "Online Mode",
+      "internal": false,
+      "type": "boolean"
+    },
+    "white-list": {
+      "value": "false",
+      "required": true,
+      "desc": "Only allow players listed with /whitelist.",
+      "display": "Whitelist",
+      "internal": false,
+      "type": "boolean"
+    },
+    "difficulty": {
+      "value": "Normal",
+      "required": true,
+      "desc": "Default difficulty of the world.",
+      "display": "Difficulty",
+      "internal": false,
+      "type": "option",
+      "options": [
+        { "value": "Peaceful", "display": "Peaceful" },
+        { "value": "Easy", "display": "Easy" },
+        { "value": "Normal", "display": "Normal" },
+        { "value": "Hard", "display": "Hard" }
+      ]
+    },
+    "gamemode": {
+      "value": "Survival",
+      "required": true,
+      "desc": "Game mode for new players.",
+      "display": "Gamemode",
+      "internal": false,
+      "type": "option",
+      "options": [
+        { "value": "Survival", "display": "Survival" },
+        { "value": "Creative", "display": "Creative" },
+        { "value": "Adventure", "display": "Adventure" },
+        { "value": "Spectator", "display": "Spectator" }
+      ]
+    },
+    "seed": {
+      "value": "",
+      "required": false,
+      "desc": "World seed, random when empty.",
+      "display": "Seed",
+      "internal": false
+    },
+    "view-distance": {
+      "value": "10",
+      "required": true,
+      "desc": "View and simulation distance in chunks (2-64).",
+      "display": "View Distance",
+      "internal": false,
+      "type": "integer"
+    },
+    "bedrock": {
+      "value": "false",
+      "required": true,
+      "desc": "Also accept Bedrock Edition clients (experimental, NetherNet over UDP).",
+      "display": "Bedrock Support",
+      "internal": false,
+      "type": "boolean"
+    },
+    "bedrock-port": {
+      "value": "25566",
+      "required": true,
+      "desc": "Bedrock Edition UDP port, between 25565 and 25575 on this host.",
+      "display": "Bedrock Port",
+      "internal": false,
+      "type": "integer"
+    },
+    "telemetry": {
+      "value": "false",
+      "required": true,
+      "desc": "Send anonymous heartbeats to market.pumpkinmc.org.",
+      "display": "Telemetry",
+      "internal": false,
+      "type": "boolean"
+    }
+  },
+  "install": [
+    {
+      "type": "command",
+      "commands": [
+        "curl -fsSL --retry 3 -o pumpkin https://github.com/Pumpkin-MC/Pumpkin/releases/download/${version}/pumpkin-${build}-Linux",
+        "chmod +x pumpkin"
+      ]
+    },
+    {
+      "type": "writefile",
+      "target": "pumpkin.default.toml",
+      "text": "seed = \"${seed}\"\ndefault_difficulty = \"${difficulty}\"\ndefault_gamemode = \"${gamemode}\"\nwhite_list = ${white-list}\n\n[networking.java]\naddress = \"0.0.0.0:${port}\"\nonline_mode = ${online-mode}\nmax_players = ${max-players}\nview_distance = ${view-distance}\nsimulation_distance = ${view-distance}\nmotd = \"${motd}\"\n\n[networking.bedrock]\nenabled = ${bedrock}\nonline_mode = ${online-mode}\nmax_players = ${max-players}\nview_distance = ${view-distance}\nsimulation_distance = ${view-distance}\nmotd = \"${motd}\"\n\n[networking.bedrock.nethernet]\naddress = \"0.0.0.0:${bedrock-port}\"\n\n[telemetry]\nenabled = ${telemetry}\n"
+    },
+    {
+      "type": "command",
+      "commands": [
+        "cp --update=none pumpkin.default.toml pumpkin.toml",
+        "rm pumpkin.default.toml"
+      ]
+    }
+  ],
+  "run": {
+    "command": "./pumpkin",
+    "stop": "stop",
+    "autorecover": true,
+    "environmentVars": {
+      "RUST_BACKTRACE": "1"
+    }
+  },
+  "environment": {
+    "type": "standard"
+  },
+  "supportedEnvironments": [
+    {
+      "type": "standard"
+    }
+  ],
+  "requirements": {
+    "binaries": [ "curl" ],
+    "os": "linux",
+    "arch": "amd64"
+  }
+}
