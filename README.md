@@ -1,5 +1,7 @@
 # ❄️ NixOS & Home Manager Configuration
 
+> **Note:** this repository lives on [Tangled](https://tangled.org/pixilie.net/nix-configuration), GitHub is only a mirror. If you came here from GitHub to open a pull request, it would be even better to open it on [Tangled](https://tangled.org/pixilie.net/nix-configuration) if you can.
+
 Welcome to my personal, modular, and flake-based [NixOS](https://nixos.org/) and [Home Manager](https://github.com/nix-community/home-manager) configuration.
 
 This repository contains declarative configurations for my personal laptop, my school (EPITA) environment and my homelab setup.
