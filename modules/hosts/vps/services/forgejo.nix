@@ -79,7 +79,13 @@
 
             [ -n "$github_token" ] || continue
             target=$(jq -r --arg n "$name" 'map(select((.name | ascii_downcase) == ($n | ascii_downcase))) | first | .clone_url // empty' <<< "$github_repos")
-            [ -n "$target" ] || continue
+            if [ -z "$target" ]; then
+              echo "$name: creating github.com/${githubUser}/$name"
+              target=$(curl -sS --fail-with-body -X POST -H "Authorization: Bearer $github_token" \
+                https://api.github.com/user/repos \
+                -d "$(jq -nc --arg n "$name" '{name: $n, private: false, auto_init: false}')" \
+                | jq -r .clone_url)
+            fi
             if [ "$(forgejo GET "/repos/tangled/$name/push_mirrors" | jq length)" = 0 ]; then
               echo "tangled/$name: creating push mirror to $target"
               forgejo POST "/repos/tangled/$name/push_mirrors" -d "$(jq -nc --arg t "$target" --arg p "$github_token" '{
