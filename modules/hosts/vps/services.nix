@@ -21,6 +21,7 @@
       self.nixosModules.vpsDawarich
       self.nixosModules.vpsVictorialogs
       self.nixosModules.vpsTangled
+      self.nixosModules.vpsForgejo
     ];
 
     services.caddy.enable = true;

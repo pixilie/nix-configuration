@@ -230,6 +230,22 @@ map service [
     storagebox = [ "/mnt/storagebox/tangled" ];
   }
   {
+    name = "Forgejo";
+    units = [
+      "forgejo.service"
+      "forgejo-mirror-sync.service"
+    ];
+    hosts = [ "forge.pixilie.net" ];
+    probes = [
+      (http {
+        host = "forge.pixilie.net";
+        path = "/api/healthz";
+        expect = [ ''"status":\s*"pass"'' ];
+      })
+    ];
+    paths = [ "/var/lib/forgejo" ];
+  }
+  {
     name = "Dawarich";
     units = [
       "dawarich-web.service"
