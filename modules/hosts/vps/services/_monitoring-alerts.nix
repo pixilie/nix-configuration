@@ -1,4 +1,8 @@
-{ lib, domain }:
+{
+  lib,
+  domain,
+  jobs,
+}:
 let
   threshold = expression: type: value: {
     refId = "THRESHOLD";
@@ -101,7 +105,6 @@ in
     {
       prefix,
       sel,
-      unitSel,
       logSel,
       orgSuffix,
       infra,
@@ -116,6 +119,7 @@ in
           serviceLink;
       vpsLink = url "/d/vps";
       id = name: "${prefix}${name}";
+      running = ''systemd_unit_state{state="active", ${sel}, name!~"${jobs}"}'';
     in
     {
       Availability = [
@@ -166,14 +170,25 @@ in
 
       Services = [
         (metricRule {
-          uid = id "unit-down";
-          title = "Service unit not running";
-          expr = ''min by (service, slug, name) (systemd_unit_state{state="active", ${sel}})'';
+          uid = id "service-down";
+          title = "Service down";
+          expr = "max by (service, slug) (${running})";
           op = "lt";
           value = 1;
           for = "3m";
           severity = "critical";
-          summary = ''{{ index $labels "name" }} ({{ index $labels "service" }}) is not running'';
+          summary = ''No unit of {{ index $labels "service" }} is running'';
+          link = serviceLink;
+        })
+        (metricRule {
+          uid = id "unit-down";
+          title = "Service degraded";
+          expr = ''(min by (service, slug, name) (${running}) and on (service, slug) (max by (service, slug) (${running}) == 1)) or (1 - max by (service, slug, name) (systemd_unit_state{state="failed", ${sel}, name=~"${jobs}"}))'';
+          op = "lt";
+          value = 1;
+          for = "3m";
+          severity = "warning";
+          summary = ''{{ index $labels "name" }} is down, {{ index $labels "service" }} is degraded'';
           link = serviceLink;
         })
         (metricRule {
@@ -211,7 +226,7 @@ in
         (metricRule {
           uid = id "unit-failed";
           title = "Systemd unit failed";
-          expr = ''max by (service, slug, name) (systemd_unit_state{state="failed", ${unitSel}})'';
+          expr = ''max by (name) (systemd_unit_state{state="failed", service=""})'';
           value = 0;
           for = "1m";
           severity = "critical";

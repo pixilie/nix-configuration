@@ -71,12 +71,11 @@
         ];
       };
 
-      alertGroups = (import ./_monitoring-alerts.nix { inherit lib domain; }).groupsFor;
+      alertGroups = (import ./_monitoring-alerts.nix { inherit lib domain jobs; }).groupsFor;
 
       mainAlerts = alertGroups {
         prefix = "";
         sel = ''service!="", service!="${kalnu.name}"'';
-        unitSel = ''service!="${kalnu.name}"'';
         logSel = ''{_SYSTEMD_UNIT!~"${kalnu.slug}.*"}'';
         orgSuffix = "";
         infra = true;
@@ -103,7 +102,6 @@
             (alertGroups {
               prefix = "kalnu-";
               sel = ''service="${kalnu.name}"'';
-              unitSel = ''service="${kalnu.name}"'';
               logSel = "";
               orgSuffix = "?orgId=${toString kalnuOrg.id}";
               infra = false;
@@ -150,7 +148,7 @@
       ];
 
       kalnuStreamFilter = lib.escapeURL "{_SYSTEMD_UNIT in(${
-        lib.concatMapStringsSep "," (u: ''"${u}"'') kalnu.units
+        lib.concatMapStringsSep "," (u: ''"${u}"'') kalnu.systemdUnits
       })}";
 
       diskUsage =
@@ -224,6 +222,9 @@
         ) catalog;
 
       catalog = import ./_monitoring-services.nix { inherit lib; };
+      jobs = lib.replaceStrings [ "\\" ] [ "\\\\" ] (
+        lib.concatMapStringsSep "|" lib.escapeRegex (lib.concatMap (s: s.jobs) catalog)
+      );
       probes = lib.concatMap (
         s:
         map (
@@ -283,7 +284,7 @@
             };
           };
 
-      dashboardSet = import ./_grafana-dashboards.nix { inherit lib catalog; };
+      dashboardSet = import ./_grafana-dashboards.nix { inherit lib catalog jobs; };
 
       dashboards = pkgs.linkFarm "grafana-dashboards" (
         lib.mapAttrsToList (name: dashboard: {
@@ -450,7 +451,7 @@
             {
               job_name = "systemd";
               static_configs = local ports.systemd;
-              metric_relabel_configs = toService "name" "units" lib.id;
+              metric_relabel_configs = toService "name" "systemdUnits" lib.id;
             }
             {
               job_name = "cadvisor";
@@ -473,7 +474,7 @@
                   replacement = "$1";
                 }
               ]
-              ++ toService "id" "units" (units: "/system\\.slice/(?:[^/]+\\.slice/)?${units}");
+              ++ toService "id" "systemdUnits" (units: "/system\\.slice/(?:[^/]+\\.slice/)?${units}");
             }
             {
               job_name = "caddy";
