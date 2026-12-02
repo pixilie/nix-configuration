@@ -9,7 +9,7 @@
       ...
     }:
     let
-      inherit (import ./_monitoring-public.nix) domain statusToken;
+      inherit (import ./_monitoring-public.nix) domain statusToken statusUrl;
 
       ports = {
         grafana = 3020;
@@ -773,6 +773,10 @@
         encode zstd gzip
         respond /metrics 404
         reverse_proxy 127.0.0.1:${toString ports.grafana}
+      '';
+
+      services.caddy.virtualHosts."status.pixilie.net".extraConfig = ''
+        redir ${statusUrl} 302
       '';
 
       services.caddy.virtualHosts."http://127.0.0.1:${toString ports.kalnuMetrics}".extraConfig = ''
