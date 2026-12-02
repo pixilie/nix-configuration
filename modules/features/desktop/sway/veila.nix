@@ -31,14 +31,14 @@
 
       lockWithScreenshot = pkgs.writeShellScriptBin "veila-lock" ''
         ${prepareLock}
-        exec ${veilaExe} lock --wait-ready
+        exec ${veilaExe} lock --daemonize --wait-ready
       '';
 
       fadeThenLock = pkgs.writeShellScript "veila-fade-lock" ''
         ${prepareLock}
         ${lib.getExe pkgs.chayang} -d 5
         [ $? -eq 2 ] && exit 0
-        exec ${veilaExe} lock --wait-ready
+        exec ${veilaExe} lock --daemonize --wait-ready
       '';
     in
     {
