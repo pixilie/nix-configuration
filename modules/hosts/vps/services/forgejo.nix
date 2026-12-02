@@ -115,10 +115,17 @@
         forgejo_github_token = { };
       };
 
+      sops.templates."forgejo-smtp-password" = {
+        owner = cfg.user;
+        restartUnits = [ "forgejo.service" ];
+        content = config.sops.placeholder.maddy_noreply_password;
+      };
+
       services.forgejo = {
         enable = true;
         database.type = "sqlite3";
         lfs.enable = false;
+        secrets.mailer.PASSWD = config.sops.templates."forgejo-smtp-password".path;
         settings = {
           DEFAULT.APP_NAME = "pixilie mirrors";
           server = {
@@ -170,7 +177,14 @@
           packages.ENABLED = false;
           actions.ENABLED = false;
           federation.ENABLED = false;
-          mailer.ENABLED = false;
+          mailer = {
+            ENABLED = true;
+            PROTOCOL = "smtp";
+            SMTP_ADDR = "127.0.0.1";
+            SMTP_PORT = 587;
+            USER = "noreply@pixilie.net";
+            FROM = "\"pixilie forge\" <noreply@pixilie.net>";
+          };
           "cron.update_checker".ENABLED = false;
           session.COOKIE_SECURE = true;
           log.LEVEL = "Warn";
