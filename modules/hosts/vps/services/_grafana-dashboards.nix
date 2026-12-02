@@ -1,4 +1,8 @@
-{ lib, catalog }:
+{
+  lib,
+  catalog,
+  jobs,
+}:
 let
   vm = {
     type = "prometheus";
@@ -89,25 +93,43 @@ let
     "custom.transform" = "negative-Y";
   };
 
-  upDown = [
+  stateMappings = up: degraded: down: [
     {
       type = "value";
       options = {
         "1" = {
-          text = "UP";
+          text = up;
           color = "green";
           index = 0;
         };
         "0" = {
-          text = "DOWN";
+          text = down;
           color = "red";
+          index = 2;
+        };
+      };
+    }
+    {
+      type = "range";
+      options = {
+        from = 0.01;
+        to = 0.99;
+        result = {
+          text = degraded;
+          color = "orange";
           index = 1;
         };
       };
     }
   ];
 
+  upDown = stateMappings "UP" "DEGRADED" "DOWN";
+
   upThresholds = steps "red" [
+    [
+      0.5
+      "orange"
+    ]
     [
       1
       "green"
@@ -612,11 +634,20 @@ let
     direction: sel: window:
     "rate(systemd_service_ip_${direction}_bytes{${sel}}[${window}])";
 
-  unitsUp = sel: ''min by (service, slug) (systemd_unit_state{${sel}, state="active"})'';
+  unitHealth =
+    sel:
+    ''(systemd_unit_state{${sel}, state="active", name!~"${jobs}"} or (1 - systemd_unit_state{${sel}, state="failed", name=~"${jobs}"}))'';
+  unitsUp =
+    sel:
+    let
+      ratio = "avg by (service, slug) (${unitHealth sel})";
+    in
+    "((ceil(${ratio}) + floor(${ratio})) / 2)";
   probesUp = sel: ''min by (service, slug) (probe_success{${sel}, critical="true"})'';
   serviceUp =
     sel:
     ''min by (service, slug) (label_replace(${unitsUp sel}, "src", "units", "", "") or label_replace(${probesUp sel}, "src", "probes", "", ""))'';
+  serviceAvailable = sel: "(${serviceUp sel} > bool 0)";
 
   journalStream = units: "{_SYSTEMD_UNIT in(${lib.concatMapStringsSep ", " (u: ''"${u}"'') units})}";
 
@@ -629,7 +660,7 @@ let
       critical = ''${sel}, critical="true"'';
       groups = lib.unique (lib.filter (g: g != null) (map (p: p.group) s.probes));
       hasHosts = s.hosts != [ ];
-      stream = "${journalStream s.units} $search";
+      stream = "${journalStream s.systemdUnits} $search";
     in
     dashboard {
       uid = "service-${s.slug}";
@@ -649,14 +680,16 @@ let
             })
             (stat {
               title = "Availability";
-              targets = [ (q "avg_over_time((${serviceUp sel})[$__range:1m])" "") ];
+              targets = [ (q "avg_over_time((${serviceAvailable sel})[$__range:1m])" "") ];
               unit = "percentunit";
               decimals = 2;
               thresholds = availability;
             })
             (stat {
               title = "Uptime";
-              targets = [ (q "time() - max(systemd_unit_active_enter_time_seconds{${sel}})" "") ];
+              targets = [
+                (q ''time() - max(systemd_unit_active_enter_time_seconds{${sel}, name!~"${jobs}"})'' "")
+              ];
               unit = "dtdurations";
               decimals = 0;
               thresholds = steps "blue" [ ];
@@ -709,7 +742,7 @@ let
             })
           ])
           (even 5 [
-            (stateTimeline "Units" [ (q ''systemd_unit_state{${sel}, state="active"}'' "{{name}}") ])
+            (stateTimeline "Units" [ (q (unitHealth sel) "{{name}}") ])
           ])
 
           (if groups != [ ] then header "Health checks" else null)
@@ -1026,7 +1059,7 @@ let
           title = "Overview";
           targets = [
             (qi (serviceUp ''service!=""''))
-            (qi "avg_over_time((${serviceUp ''service!=""''})[$__range:1m])")
+            (qi "avg_over_time((${serviceAvailable ''service!=""''})[$__range:1m])")
             (qi ''sum by (service, slug) (rate(container_cpu_usage_seconds_total{service!=""}[5m]))'')
             (qi ''sum by (service, slug) (container_memory_working_set_bytes{service!=""})'')
             (qi "sum by (service, slug) (${ipBytes "ingress" ''service!=""'' "5m"}) + sum by (service, slug) (${
@@ -1505,23 +1538,7 @@ let
 
   status =
     let
-      onlineMappings = [
-        {
-          type = "value";
-          options = {
-            "1" = {
-              text = "Online";
-              color = "green";
-              index = 0;
-            };
-            "0" = {
-              text = "Offline";
-              color = "red";
-              index = 1;
-            };
-          };
-        }
-      ];
+      onlineMappings = stateMappings "Online" "Degraded" "Offline";
 
       shown = lib.filter (s: s.status) catalog;
 
@@ -1533,7 +1550,7 @@ let
         sel: label: window:
         stat {
           title = "";
-          targets = [ (q "avg_over_time((${serviceUp sel})[${window}:5m])" label) ];
+          targets = [ (q "avg_over_time((${serviceAvailable sel})[${window}:5m])" label) ];
           unit = "percentunit";
           decimals = 2;
           thresholds = availability;
@@ -1599,40 +1616,67 @@ let
       time = "now-24h";
       links = [ ];
       rows = [
-        (even 4 [
-          (stat {
-            title = "Services online";
-            targets = [ (q "count(${all} == 1) or vector(0)" "") ];
-            decimals = 0;
-            thresholds = steps "green" [ ];
-          })
-          (stat {
-            title = "Services offline";
-            targets = [ (q "count(${all} == 0) or vector(0)" "") ];
-            decimals = 0;
-            colorMode = "background";
-            thresholds = steps "green" [
-              [
-                1
-                "red"
-              ]
-            ];
-          })
-          (stat {
-            title = "Average availability (30 days)";
-            targets = [ (q "avg(avg_over_time((${all})[30d:5m]))" "") ];
-            unit = "percentunit";
-            decimals = 2;
-            thresholds = availability;
-          })
-          (stat {
-            title = "Average response time";
-            targets = [ (q ''avg(max by (service) (probe_duration_seconds{${names}, critical="true"}))'' "") ];
-            unit = "s";
-            thresholds = latency;
-            graphMode = "area";
-            calcs = [ "mean" ];
-          })
+        (sized 4 [
+          [
+            4
+            (stat {
+              title = "Services online";
+              targets = [ (q "count(${all} == 1) or vector(0)" "") ];
+              decimals = 0;
+              thresholds = steps "green" [ ];
+            })
+          ]
+          [
+            4
+            (stat {
+              title = "Services degraded";
+              targets = [ (q "count(${all} > 0 < 1) or vector(0)" "") ];
+              decimals = 0;
+              colorMode = "background";
+              thresholds = steps "green" [
+                [
+                  1
+                  "orange"
+                ]
+              ];
+            })
+          ]
+          [
+            4
+            (stat {
+              title = "Services offline";
+              targets = [ (q "count(${all} == 0) or vector(0)" "") ];
+              decimals = 0;
+              colorMode = "background";
+              thresholds = steps "green" [
+                [
+                  1
+                  "red"
+                ]
+              ];
+            })
+          ]
+          [
+            6
+            (stat {
+              title = "Average availability (30 days)";
+              targets = [ (q "avg(avg_over_time((${serviceAvailable names})[30d:5m]))" "") ];
+              unit = "percentunit";
+              decimals = 2;
+              thresholds = availability;
+            })
+          ]
+          [
+            6
+            (stat {
+              title = "Average response time";
+              targets = [ (q ''avg(max by (service) (probe_duration_seconds{${names}, critical="true"}))'' "") ];
+              unit = "s";
+              thresholds = latency;
+              graphMode = "area";
+              calcs = [ "mean" ];
+            })
+          ]
         ])
         (header "Services")
       ]

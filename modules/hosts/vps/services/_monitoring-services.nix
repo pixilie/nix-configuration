@@ -53,6 +53,7 @@ let
     s:
     let
       full = {
+        jobs = [ ];
         hosts = [ ];
         probes = [ ];
         paths = [ ];
@@ -67,6 +68,7 @@ let
     full
     // {
       slug = slugify s.name;
+      systemdUnits = full.units ++ full.jobs;
       probes = map (p: p // { id = "${slugify s.name}_${slugify p.name}"; }) full.probes;
     };
 in
