@@ -127,7 +127,7 @@
         lfs.enable = false;
         secrets.mailer.PASSWD = config.sops.templates."forgejo-smtp-password".path;
         settings = {
-          DEFAULT.APP_NAME = "pixilie mirrors";
+          DEFAULT.APP_NAME = "pixilie forge";
           server = {
             DOMAIN = domain;
             ROOT_URL = "https://${domain}/";
