@@ -4,7 +4,6 @@
   flake.nixosModules.rpiMonitoring =
     { config, pkgs, ... }:
     let
-      inherit (import ../vps/services/_monitoring-public.nix) statusUrl;
       vps = "vps.pixilie.net";
     in
     {
@@ -65,10 +64,6 @@
       };
 
       services.caddy.enable = true;
-
-      services.caddy.virtualHosts."status.pixilie.net".extraConfig = ''
-        redir ${statusUrl} 302
-      '';
 
       networking.firewall.allowedTCPPorts = [
         80
