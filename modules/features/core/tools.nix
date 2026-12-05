@@ -5,31 +5,43 @@
     { pkgs, ... }:
     {
       home.packages = with pkgs; [
+        # Utilities
         wl-clipboard
         dconf
         openssl
         pkg-config
         xdg-utils
-        direnv
-        man-pages
+        unzip
+        wl-mirror
 
+        # Dev tools
+        man-pages
+        direnv
+        gnumake
+        just
+        inputs.claude-code.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
+
+        # Networking tools
+        arp-scan-rs
+        doggo
+        oha
+        traceroute
+        httpie
+        ipcalc
+
+        # Other tools
         dust
         btop
         fastfetch
         glow
-        doggo
         otree
         ripgrep
         nix-tree
-        gnumake
         killall
         tokei
         miniserve
-        unzip
-        inputs.claude-code.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
-        ipcalc
-        oha
-        wl-mirror
+        yt-dlp
+
       ];
     };
 }
