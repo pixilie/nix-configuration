@@ -65,12 +65,12 @@
         enable = true;
         enableFishIntegration = true;
         defaultCommand = "${lib.getExe pkgs.fd} --type f --hidden --exclude .git";
-        fileWidgetCommand = "${lib.getExe pkgs.fd} --type f --hidden --exclude .git";
-        fileWidgetOptions = [
+        fileWidget.command = "${lib.getExe pkgs.fd} --type f --hidden --exclude .git";
+        fileWidget.options = [
           "--preview '${lib.getExe pkgs.bat} --color=always --style=numbers --line-range=:200 {}'"
         ];
-        changeDirWidgetCommand = "${lib.getExe pkgs.fd} --type d --hidden --exclude .git";
-        changeDirWidgetOptions = [
+        changeDirWidget.command = "${lib.getExe pkgs.fd} --type d --hidden --exclude .git";
+        changeDirWidget.options = [
           "--preview '${lib.getExe pkgs.eza} --tree --level=2 --color=always --icons=always {}'"
         ];
       };

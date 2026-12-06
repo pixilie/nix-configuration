@@ -36,8 +36,6 @@
         self.homeModules.ssh
         self.homeModules.firefox
         self.homeModules.thunderbird
-        self.homeModules.tether
-        self.homeModules.omdrop
         self.homeModules.opencloud
         self.homeModules.storageBox
 
@@ -57,7 +55,7 @@
 
         home.username = "kristen";
         home.homeDirectory = "/home/kristen";
-        home.stateVersion = "26.05";
+        home.stateVersion = "26.11";
 
         home.packages = with pkgs; [
           discord

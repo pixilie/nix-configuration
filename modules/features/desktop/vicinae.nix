@@ -4,6 +4,11 @@
   flake.homeModules.vicinae =
     { config, lib, ... }:
     {
+      programs.waybar.settings.main.tray.ignore-list = [
+        "Vicinae"
+        "vicinae"
+      ];
+
       programs.vicinae = {
         enable = true;
         systemd.enable = true;

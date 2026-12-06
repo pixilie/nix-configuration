@@ -13,7 +13,7 @@
       config = {
         home.username = "kristen";
         home.homeDirectory = "/home/kristen";
-        home.stateVersion = "26.05";
+        home.stateVersion = "26.11";
       };
     };
 }

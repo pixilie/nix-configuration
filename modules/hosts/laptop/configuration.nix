@@ -25,9 +25,6 @@
         self.nixosModules.nh
         self.nixosModules.sway
         self.nixosModules.veila
-        self.nixosModules.fingerprint
-        self.nixosModules.tether
-        self.nixosModules.omdrop
         self.nixosModules.gns3
         self.nixosModules.storageBox
       ];
@@ -61,7 +58,7 @@
           systemd-boot.enable = true;
           efi.canTouchEfiVariables = true;
           systemd-boot.configurationLimit = 10;
-          timeout = 0;
+          timeout = 10;
         };
       };
 
@@ -93,7 +90,7 @@
           lower = "02:00";
           upper = "06:00";
         };
-        stateVersion = "26.05";
+        stateVersion = "26.11";
       };
 
       services.thermald.enable = true;

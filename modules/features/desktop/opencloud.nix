@@ -9,13 +9,16 @@
       ...
     }:
     let
-      package = pkgs.opencloud-desktop.overrideAttrs (old: {
-        patches = (old.patches or [ ]) ++ [ ./opencloud-no-tray.patch ];
-      });
+      package = pkgs.opencloud-desktop;
       opencloud = lib.getExe' package "opencloud";
     in
     {
       home.packages = [ package ];
+
+      programs.waybar.settings.main.tray.ignore-list = [
+        "OpenCloud"
+        "opencloud"
+      ];
 
       gtk.gtk3.bookmarks = lib.mkBefore [ "file://${config.home.homeDirectory}/OpenCloud OpenCloud" ];
 

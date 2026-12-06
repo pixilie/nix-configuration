@@ -12,6 +12,7 @@ let
           "steam-run"
           "lunarclient"
           "discord"
+          "discord-unwrapped"
           "claude-code"
         ];
     };

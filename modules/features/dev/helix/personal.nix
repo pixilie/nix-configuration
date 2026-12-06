@@ -11,7 +11,10 @@
           if config.useHelixCache then
             inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.helix
           else
-            inputs.helix-editor.packages.${pkgs.stdenv.hostPlatform.system}.helix;
+            # tree-sitter-perl's bundled bsearch.c clashes with glibc 2.44's bsearch macro.
+            inputs.helix-editor.packages.${pkgs.stdenv.hostPlatform.system}.helix.override {
+              includeGrammarIf = grammar: grammar.name != "perl";
+            };
 
         defaultEditor = true;
 
