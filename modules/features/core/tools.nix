@@ -19,6 +19,7 @@
         direnv
         gnumake
         just
+        bintools-unwrapped
         inputs.claude-code.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
 
         # Networking tools
