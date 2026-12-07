@@ -14,6 +14,9 @@ let
           "discord"
           "discord-unwrapped"
           "claude-code"
+          "datagrip"
+          "intellij-idea"
+          "rider"
         ];
     };
 in

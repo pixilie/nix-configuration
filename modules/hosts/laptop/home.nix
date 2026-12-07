@@ -26,6 +26,7 @@
         self.homeModules.helixPersonal
         self.homeModules.vim
         self.homeModules.zed
+        self.homeModules.jetbrains
         self.homeModules.wakatime
         self.homeModules.secrets
         self.homeModules.shPersonal
