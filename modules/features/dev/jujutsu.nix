@@ -23,7 +23,9 @@
             backends.ssh.allowed-signers = allowedSigners;
           };
 
-          git.sign-on-push = true;
+          ui.default-command = "log";
+
+          revsets.git-sign-on-push = "~signed() & mine()";
 
           aliases = {
             ui = [
