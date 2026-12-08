@@ -386,6 +386,26 @@
         "url": "ssh://git@github.com/pixilie/kalnu"
       }
     },
+    "luciole": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796736817,
+        "narHash": "sha256-xAcx7kw0XKDF33/76PbunuN19CEMWNm08Wsde/cvU48=",
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "rev": "cee9d89f85be28be2a7439f300edaccf13da9454",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "type": "github"
+      }
+    },
     "microvm": {
       "inputs": {
         "nixpkgs": [
@@ -513,6 +533,7 @@
         "home-manager-unstable": "home-manager-unstable",
         "import-tree": "import-tree",
         "kalnu": "kalnu",
+        "luciole": "luciole",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "sops-nix": "sops-nix",

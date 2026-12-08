@@ -9,7 +9,7 @@
       ...
     }:
     let
-      files = [ "org.gnome.Nautilus.desktop" ];
+      files = [ "dev.noctalia.luciole.desktop" ];
       browser = [ "firefox.desktop" ];
       images = [ "com.github.weclaw1.ImageRoll.desktop" ];
       editor = [ "helix.desktop" ];
@@ -20,6 +20,24 @@
         "text/javascript"
         "text/vnd.trolltech.linguist"
         "text/x-java"
+      ];
+
+      archiveMimes = [
+        "application/zip"
+        "application/x-tar"
+        "application/x-7z-compressed"
+        "application/vnd.rar"
+        "application/x-rar"
+        "application/x-rar-compressed"
+        "application/x-compressed-tar"
+        "application/x-bzip2-compressed-tar"
+        "application/x-bzip-compressed-tar"
+        "application/x-xz-compressed-tar"
+        "application/x-zstd-compressed-tar"
+        "application/gzip"
+        "application/x-bzip2"
+        "application/x-xz"
+        "application/zstd"
       ];
     in
     {
@@ -72,7 +90,8 @@
           "image/tiff" = images;
           "image/heif" = images;
         }
-        // lib.genAttrs editorMimes (_: editor);
+        // lib.genAttrs editorMimes (_: editor)
+        // lib.genAttrs archiveMimes (_: files);
       };
     };
 }

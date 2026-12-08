@@ -35,6 +35,9 @@
     veila.url = "github:naurissteins/Veila";
     veila.inputs.nixpkgs.follows = "nixpkgs";
 
+    luciole.url = "github:noctalia-dev/luciole";
+    luciole.inputs.nixpkgs.follows = "nixpkgs";
+
     helix-editor.url = "github:helix-editor/helix";
     helix-editor.inputs.nixpkgs.follows = "nixpkgs";
 

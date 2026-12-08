@@ -26,6 +26,13 @@
         ${pkgs.coreutils}/bin/mv -f ${alacrittyColors}/colors.toml.tmp ${alacrittyColors}/colors.toml
       '';
 
+      lucioleColors = "${config.xdg.configHome}/luciole";
+
+      lucioleTheme = mode: ''
+        ${pkgs.coreutils}/bin/install -m 644 ${lucioleColors}/colors-${mode}.toml ${lucioleColors}/colors.toml.tmp
+        ${pkgs.coreutils}/bin/mv -f ${lucioleColors}/colors.toml.tmp ${lucioleColors}/colors.toml
+      '';
+
       qtTheme = mode: scheme: ''
         place() {
           ${pkgs.coreutils}/bin/install -m 644 "$1" "$2.tmp"
@@ -39,6 +46,15 @@
       '';
     in
     {
+      home.activation.lucioleColors = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+        mode=dark
+        if [ "$(${lib.getExe config.services.darkman.package} get 2>/dev/null)" = light ]; then
+          mode=light
+        fi
+        run ${pkgs.coreutils}/bin/install -m 644 ${lucioleColors}/colors-$mode.toml ${lucioleColors}/colors.toml.tmp
+        run ${pkgs.coreutils}/bin/mv -f ${lucioleColors}/colors.toml.tmp ${lucioleColors}/colors.toml
+      '';
+
       services.darkman = {
         enable = true;
         package = pkgs.darkman;
@@ -68,6 +84,8 @@
 
           alacritty = alacrittyTheme "dark";
 
+          luciole = lucioleTheme "dark";
+
           helix = ''
             ${mkdirExe} -p ${helixThemes}
             ${echoExe} 'inherits = "acid"' > ${helixThemes}/current.toml
@@ -96,6 +114,8 @@
           '';
 
           alacritty = alacrittyTheme "light";
+
+          luciole = lucioleTheme "light";
 
           helix = ''
             ${mkdirExe} -p ${helixThemes}

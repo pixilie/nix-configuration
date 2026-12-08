@@ -27,6 +27,7 @@
         self.nixosModules.veila
         self.nixosModules.gns3
         self.nixosModules.storageBox
+        self.nixosModules.luciole
       ];
 
       networking.hostName = "kristen-nixos";

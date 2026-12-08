@@ -18,6 +18,7 @@
         self.homeModules.swaync
         self.homeModules.waybar
         self.homeModules.vicinae
+        self.homeModules.luciole
 
         self.homeModules.gammastep
 
@@ -69,7 +70,6 @@
           gnome-calculator
 
           vlc
-          nautilus
           image-roll
           pavucontrol
           wdisplays

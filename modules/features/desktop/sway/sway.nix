@@ -118,6 +118,10 @@
                 criteria.app_id = "be.alexandervanhee.gradia";
                 command = "floating enable";
               }
+              {
+                criteria.app_id = "dev.noctalia.luciole-chooser";
+                command = "floating enable, resize set 1100 px 700 px, move position center";
+              }
             ];
           };
 
@@ -125,7 +129,7 @@
             "${modifier}+Return" = "exec ${terminal}";
             "${modifier}+Shift+q" = "kill";
             "${modifier}+Shift+Return" = "exec firefox";
-            "${modifier}+Shift+f" = "exec nautilus";
+            "${modifier}+Shift+f" = "exec luciole";
             "${modifier}" = "exec swaymsg bar mode toggle";
             "${modifier}+Shift+s" = "exec systemctl suspend";
             "${modifier}+Shift+n" = "swaymsg exit";
