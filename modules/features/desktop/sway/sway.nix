@@ -47,6 +47,12 @@
       down = "j";
       left = "h";
       right = "l";
+
+      focusedColor = "#61afef";
+      resizeColor = "#d19a66";
+      focusedClient = color: "client.focused ${color} ${color} #fffaf3 ${color} ${color}";
+      enterResize = "mode resize; ${focusedClient resizeColor}; border pixel 3";
+      exitResize = "mode default; ${focusedClient focusedColor}; border pixel 1";
     in
     {
       home.packages = with pkgs; [
@@ -89,7 +95,7 @@
               };
             in
             {
-              focused = border "#61afef";
+              focused = border focusedColor;
               focusedInactive = border "#000000";
               unfocused = border "#000000";
             };
@@ -161,7 +167,7 @@
             "${modifier}+Shift+9" = "move container to workspace 9";
             "${modifier}+Shift+0" = "move container to workspace 10";
 
-            "${modifier}+r" = "mode resize";
+            "${modifier}+r" = enterResize;
 
             "XF86AudioNext" = "exec swayosd-client --playerctl next";
             "XF86AudioPrev" = "exec swayosd-client --playerctl previous";
@@ -182,7 +188,9 @@
             "${left}" = "resize grow width 10 px";
             "${up}" = "resize shrink height 10 px";
             "${down}" = "resize grow height 10 px";
-            "Escape" = "mode default";
+            "Escape" = exitResize;
+            "Return" = exitResize;
+            "${modifier}+r" = exitResize;
           };
 
           input = {

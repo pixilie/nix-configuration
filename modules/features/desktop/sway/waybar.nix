@@ -40,6 +40,11 @@
       '';
 
       modules-settings = {
+        "sway/mode" = {
+          format = "  {}";
+          tooltip = false;
+        };
+
         "sway/workspaces" = {
           disable-scroll = true;
           format = "{name} {icon}";
@@ -199,7 +204,10 @@
             mode = "hide";
             ipc = true;
             position = "bottom";
-            modules-left = [ "sway/workspaces" ];
+            modules-left = [
+              "sway/workspaces"
+              "sway/mode"
+            ];
             modules-right = [
               "mpris"
               "gamemode"
@@ -221,7 +229,8 @@
           #workspaces button { border-bottom: 4px solid transparent; color: @base07; background-color: @base03; }
           #workspaces button.focused, #workspaces button.active { border-bottom: 4px solid @base05; }
           #workspaces button.urgent { color: @base08; }
-          #workspaces button:last-child { border-top-right-radius: 8px; }
+          #mode { color: @base00; background-color: @base09; padding: 0 .7rem; border-top-right-radius: 8px; }
+          .modules-left > widget:last-child #workspaces button:last-child { border-top-right-radius: 8px; }
           .modules-right > widget:first-child > * { border-top-left-radius: 8px; }
           #tray, #custom-notifications, #clock { background-color: @base03; }
           #custom-notifications.notification, #custom-notifications.dnd-notification, #custom-notifications.inhibited-notification, #custom-notifications.dnd-inhibited-notification { color: @base0D; }
